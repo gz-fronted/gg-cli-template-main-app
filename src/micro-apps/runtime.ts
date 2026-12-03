@@ -1,4 +1,6 @@
 import Garfish from 'garfish';
+import { versionManager } from '@/integration/version';
+import type { SubAppVersionHandle } from '@/integration/version/VersionManager';
 import { loadWithTimeout } from './loadWithTimeout';
 import { recordLifecycle, RefreshRequiredError } from './diagnostics';
 
@@ -8,11 +10,13 @@ export interface MicroAppDefinition {
   name: string;
   entry: string;
   basename: string;
+  versionUrl?: string;
 }
 
 interface RuntimeSlot {
   key: string;
   app: GarfishApp;
+  version: SubAppVersionHandle;
   target: { host: HTMLElement | null };
   owner: symbol | null;
   failed: boolean;
@@ -67,6 +71,7 @@ export function createMicroAppRuntime(
 
   function remove(slot: RuntimeSlot): void {
     slot.failed = true;
+    slot.version.dispose();
     try {
       if (slot.app.mounted && !slot.app.unmount()) {
         throw new Error('子应用卸载失败');
@@ -144,14 +149,20 @@ export function createMicroAppRuntime(
             throw error;
           }
           if (!app) throw new Error('子应用加载失败');
-          slot = { key, app, target, owner, failed: false };
+          const handle = versionManager.createSubApp(
+            definition.name,
+            definition.name,
+            entry,
+            definition.versionUrl,
+          );
+          slot = { key, app, target, owner, version: handle, failed: false };
           slots.add(slot);
         }
         slot.target.host = host;
         slot.owner = owner;
         if (isCurrent()) {
           // 每次 mount 都读取当前登录态，避免复用启动时的 token 快照。
-          slot.app.appInfo.props = getProps(definition);
+          slot.app.appInfo.props = { ...getProps(definition), hostVersion: slot.version.protocol };
           recordLifecycle(definition.name, 'mount');
           const success = await slot.app.mount();
           if (!success) throw new Error('子应用挂载失败');
@@ -159,6 +170,7 @@ export function createMicroAppRuntime(
         if (!isCurrent()) {
           remove(slot);
         } else {
+          slot.version.ready();
           recordLifecycle(definition.name, 'ready');
         }
       } catch (error) {

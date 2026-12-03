@@ -2,11 +2,14 @@ import { defineConfig } from 'vitest/config';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import babel from '@rolldown/plugin-babel';
 import path from 'path';
+import packageJson from './package.json' with { type: 'json' };
+import { versionPlugin } from './build/versionPlugin.ts';
 import { visualizer } from 'rollup-plugin-visualizer';
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    versionPlugin(packageJson.name),
     react(),
     babel({ presets: [reactCompilerPreset()] }),
     process.env.ANALYZE === 'true' &&

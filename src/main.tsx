@@ -1,4 +1,5 @@
 import { registerPreloadErrorLogger } from '@/components/ErrorBoundary/resourceLoadError';
+import VersionUpdateNotice from '@/components/VersionUpdateNotice';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
 import { ConfigProvider } from 'gz-ui-web';
@@ -14,6 +15,7 @@ const root = createRoot(document.getElementById('root')!);
 root.render(
   <ConfigProvider cssVarScope="main-app" theme={{ hashed: false }} themeMode="gold-light">
     <RouterProvider router={router} />
+    <VersionUpdateNotice />
   </ConfigProvider>,
 );
 

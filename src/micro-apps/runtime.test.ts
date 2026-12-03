@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('garfish', () => ({ default: { loadApp: vi.fn(), activeApps: [] } }));
 import Garfish from 'garfish';
 import { createMicroAppRuntime } from './runtime';
+import { versionManager } from '@/integration/version';
 import { RefreshRequiredError } from './diagnostics';
 const definition = { name: 'test', entry: '/child', basename: '/child' };
 function fakeApp() {
@@ -40,6 +41,32 @@ describe('runtime lifecycle', () => {
     vi.useRealTimers();
     document.body.replaceChildren();
   });
+  it('provides the version protocol before mount and disposes it on release', async () => {
+    const handle = {
+      protocol: { protocolVersion: 1 as const, register: vi.fn() },
+      ready: vi.fn(),
+      dispose: vi.fn(),
+    };
+    const create = vi.spyOn(versionManager, 'createSubApp').mockReturnValue(handle);
+    try {
+      const app = fakeApp();
+      app.mount.mockImplementation(async () => {
+        expect(app.appInfo.props).toMatchObject({ hostVersion: handle.protocol, token: 'current' });
+        expect(handle.ready).not.toHaveBeenCalled();
+        app.mounted = true;
+        return true;
+      });
+      vi.mocked(Garfish.loadApp).mockResolvedValue(app as never);
+      const lease = createMicroAppRuntime(() => ({ token: 'current' })).attach(definition, host());
+      await lease.ready;
+      expect(handle.ready).toHaveBeenCalledOnce();
+      await lease.release();
+      expect(handle.dispose).toHaveBeenCalledOnce();
+    } finally {
+      create.mockRestore();
+    }
+  });
+
   it('unmounts on close and loads a fresh instance on reopen', async () => {
     const app = fakeApp();
     vi.mocked(Garfish.loadApp).mockResolvedValue(app as never);
@@ -147,6 +174,11 @@ it('requires reload when a failed mount is still retained by Garfish', async () 
   Garfish.activeApps.push(app as never);
   try {
     const runtime = createMicroAppRuntime(() => ({}));
-    await expect(runtime.attach(definition, host()).ready).rejects.toBeInstanceOf(RefreshRequiredError);
-  } finally { Garfish.activeApps.length = 0; document.body.replaceChildren(); }
+    await expect(runtime.attach(definition, host()).ready).rejects.toBeInstanceOf(
+      RefreshRequiredError,
+    );
+  } finally {
+    Garfish.activeApps.length = 0;
+    document.body.replaceChildren();
+  }
 });
