@@ -17,6 +17,7 @@ export default function VersionUpdateNotice() {
       {notice === 'banner' && (
         <Alert
           type="warning"
+          showIcon
           role="status"
           title="新版本已发布。请先保存当前工作，再刷新浏览器页面。"
           style={{
