@@ -92,14 +92,14 @@ export default function BasicLayout() {
   );
 
   return (
-    <Layout style={{ height: '100vh', overflow: 'hidden', position: 'relative' }}>
+    <Layout style={{ height: '100%', overflow: 'hidden', position: 'relative' }}>
       {/* 左侧侧边栏 */}
       <Sider
         width={240}
         theme="light"
         style={{
           borderRight: '1px solid #f0f0f0',
-          height: '100vh',
+          height: '100%',
         }}
       >
         <div
@@ -146,7 +146,7 @@ export default function BasicLayout() {
       </Sider>
 
       {/* 右侧主体区域 */}
-      <Layout style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
+      <Layout style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
         {/* 顶部导航栏 */}
         <Header
           style={{

@@ -172,8 +172,11 @@ it('checks a cached instance on reactivation and always retains the host', async
     request.mock.calls.some(([url]) => String(url).startsWith('https://child.test/custom.json?')),
   ).toBe(true);
   manager.dismiss();
+  expect(manager.getNotice()).toBe('banner');
   manager.setActiveTab(null);
+  expect(manager.getNotice()).toBe('none');
   manager.setActiveTab('a');
+  expect(manager.getNotice()).toBe('banner');
   await settle();
   expect(request.mock.calls.filter(([url]) => String(url).includes('child.test'))).toHaveLength(2);
   expect(manager.getSnapshot()).toBe(false);
@@ -237,6 +240,7 @@ it('suppresses the dismissed version across tabs until configured reminder inter
   manager.start();
   await settle();
   manager.dismiss();
+  expect(manager.getNotice()).toBe('banner');
   await vi.advanceTimersByTimeAsync(999);
   expect(manager.getSnapshot()).toBe(false);
   await vi.advanceTimersByTimeAsync(1);
@@ -245,6 +249,18 @@ it('suppresses the dismissed version across tabs until configured reminder inter
   request.mockResolvedValue(json(newer(host, 'newer')));
   await manager.check();
   expect(manager.getSnapshot()).toBe(true);
+});
+
+it('clears the deferred banner when the published build matches again', async () => {
+  const { manager, request } = setup();
+  request.mockResolvedValue(json(newer(host)));
+  manager.start();
+  await settle();
+  manager.dismiss();
+  expect(manager.getNotice()).toBe('banner');
+  request.mockResolvedValue(json(host));
+  await manager.check();
+  expect(manager.getNotice()).toBe('none');
 });
 
 it('aggregates simultaneous host/child updates into one modal, later dismisses both', async () => {

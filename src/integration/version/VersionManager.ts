@@ -85,7 +85,7 @@ export class VersionManager {
   private timer?: ReturnType<typeof setInterval>;
   private started = false;
   private generation = 0;
-  private open = false;
+  private notice: 'none' | 'modal' | 'banner' = 'none';
 
   constructor(options: VersionManagerOptions) {
     this.options = {
@@ -113,7 +113,8 @@ export class VersionManager {
     };
   };
 
-  getSnapshot = (): boolean => this.open;
+  getSnapshot = (): boolean => this.notice === 'modal';
+  getNotice = () => this.notice;
 
   start(): void {
     if (this.started || !this.options.enabled) return;
@@ -141,7 +142,7 @@ export class VersionManager {
     this.remindedAt.clear();
     this.host.remote = undefined;
     this.activeTabId = null;
-    this.setOpen(false);
+    this.setNotice('none');
   }
 
   /** A handle belongs to one real mount attempt, including separate tabs of the same app. */
@@ -205,7 +206,7 @@ export class VersionManager {
       }
     }
     this.pruneReminders(now);
-    this.setOpen(false);
+    this.reconcile();
   };
 
   private onVisible = (): void => {
@@ -305,21 +306,20 @@ export class VersionManager {
       (app) => app.remote && app.remote.buildId !== app.version?.buildId,
     );
     if (!updates.length) {
-      this.setOpen(false);
+      this.setNotice('none');
       return;
     }
-    if (document.hidden || this.open) return;
-    this.setOpen(
-      updates.some((app) => {
-        const last = this.remindedAt.get(this.reminderKey(app));
-        return last === undefined || Date.now() - last >= this.options.remindIntervalMs;
-      }),
-    );
+    if (document.hidden) return;
+    const needsReminder = updates.some((app) => {
+      const last = this.remindedAt.get(this.reminderKey(app));
+      return last === undefined || Date.now() - last >= this.options.remindIntervalMs;
+    });
+    this.setNotice(needsReminder ? 'modal' : 'banner');
   }
 
-  private setOpen(value: boolean): void {
-    if (this.open === value) return;
-    this.open = value;
+  private setNotice(value: VersionManager['notice']): void {
+    if (this.notice === value) return;
+    this.notice = value;
     for (const listener of this.listeners) listener();
   }
 }

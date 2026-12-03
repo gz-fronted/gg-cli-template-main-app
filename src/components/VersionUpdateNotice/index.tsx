@@ -1,10 +1,10 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { Modal } from 'antd';
+import { Alert, Modal } from 'antd';
 import { versionManager } from '@/integration/version';
 
 /** Mounted once under the shell ConfigProvider, including shell business pages. */
 export default function VersionUpdateNotice() {
-  const open = useSyncExternalStore(versionManager.subscribe, versionManager.getSnapshot);
+  const notice = useSyncExternalStore(versionManager.subscribe, versionManager.getNotice);
   useEffect(() => {
     versionManager.start();
     return () => {
@@ -13,19 +13,30 @@ export default function VersionUpdateNotice() {
   }, []);
 
   return (
-    <Modal
-      open={open}
-      title="系统版本更新"
-      cancelText="稍后刷新"
-      okText="立即刷新"
-      onCancel={versionManager.dismiss}
-      onOk={() => window.location.reload()}
-      closable={false}
-      maskClosable={false}
-      keyboard={false}
-      centered
-    >
-      检测到当前应用已发布新版本，请保存当前业务数据后刷新页面。
-    </Modal>
+    <>
+      {notice === 'banner' && (
+        <Alert
+          banner
+          type="info"
+          role="status"
+          showIcon={false}
+          title="新版本已发布。请先保存当前工作，再刷新浏览器页面。"
+        />
+      )}
+      <Modal
+        open={notice === 'modal'}
+        title="系统版本更新"
+        cancelText="稍后刷新"
+        okText="立即刷新"
+        onCancel={versionManager.dismiss}
+        onOk={() => window.location.reload()}
+        closable={false}
+        maskClosable={false}
+        keyboard={false}
+        centered
+      >
+        检测到当前应用已发布新版本，请保存当前业务数据后刷新浏览器页面。
+      </Modal>
+    </>
   );
 }
