@@ -1,6 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { Modal } from 'antd';
-import styles from './index.module.less';
+import { Alert, Modal } from 'antd';
 import { versionManager } from '@/integration/version';
 
 /** Mounted once under the shell ConfigProvider, including shell business pages. */
@@ -16,11 +15,21 @@ export default function VersionUpdateNotice() {
   return (
     <>
       {notice === 'banner' && (
-        <div className={styles.banner} role="status">
-          <span>
-            <strong>新版本已发布。</strong>请先保存当前工作，再刷新浏览器页面。
-          </span>
-        </div>
+        <Alert
+          type="warning"
+          role="status"
+          title="新版本已发布。请先保存当前工作，再刷新浏览器页面。"
+          style={{
+            position: 'fixed',
+            top: 8,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 99,
+            width: 'max-content',
+            maxWidth: 'calc(100% - 24px)',
+            pointerEvents: 'none',
+          }}
+        />
       )}
       <Modal
         open={notice === 'modal'}
