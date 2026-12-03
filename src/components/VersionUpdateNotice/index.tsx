@@ -21,7 +21,7 @@ export default function VersionUpdateNotice() {
           title="新版本已发布。请先保存当前工作，再刷新浏览器页面。"
           style={{
             position: 'fixed',
-            top: 8,
+            top: 0,
             left: '50%',
             transform: 'translateX(-50%)',
             zIndex: 99,
