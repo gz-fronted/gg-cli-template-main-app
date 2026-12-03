@@ -52,7 +52,7 @@ export default function Login() {
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        minHeight: '100%',
+        height: '100vh',
         backgroundColor: '#f0f2f5',
       }}
     >

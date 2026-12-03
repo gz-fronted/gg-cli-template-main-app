@@ -14,12 +14,8 @@ const removePreloadLogger = registerPreloadErrorLogger();
 const root = createRoot(document.getElementById('root')!);
 root.render(
   <ConfigProvider cssVarScope="main-app" theme={{ hashed: false }} themeMode="gold-light">
-    <div className="host-viewport">
-      <VersionUpdateNotice />
-      <div className="host-route-viewport">
-        <RouterProvider router={router} />
-      </div>
-    </div>
+    <RouterProvider router={router} />
+    <VersionUpdateNotice />
   </ConfigProvider>,
 );
 
