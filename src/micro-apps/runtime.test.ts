@@ -57,8 +57,14 @@ describe('runtime lifecycle', () => {
         return true;
       });
       vi.mocked(Garfish.loadApp).mockResolvedValue(app as never);
-      const lease = createMicroAppRuntime(() => ({ token: 'current' })).attach(definition, host());
+      const child = { name: 'react', entry: '/oms-web/', basename: '/micro-react-1' };
+      const lease = createMicroAppRuntime(() => ({ token: 'current' })).attach(child, host());
       await lease.ready;
+      expect(Garfish.loadApp).toHaveBeenCalledWith(
+        'react',
+        expect.objectContaining({ entry: '/oms-web/', basename: '/micro-react-1' }),
+      );
+      expect(create).toHaveBeenCalledWith('react', 'react', '/oms-web/', undefined);
       expect(handle.ready).toHaveBeenCalledOnce();
       await lease.release();
       expect(handle.dispose).toHaveBeenCalledOnce();
