@@ -1,3 +1,4 @@
+import { versionManager } from '@/integration/version';
 import { hostBridge } from '@/integration/host-bridge/hostBridge';
 import { registerHostHandlers } from '@/integration/host-bridge/handlers';
 import { clearSessionAndNavigate } from '@/micro-apps/session';
@@ -22,6 +23,10 @@ export default function MicroAppTabs() {
   );
   const name = match?.definition.name;
   const routePath = match?.routePath;
+  useEffect(() => {
+    versionManager.setActiveTab(name ?? null);
+    return () => versionManager.setActiveTab(null);
+  }, [name]);
   useEffect(() => {
     hostBridge.start();
     const unregister = registerHostHandlers(hostBridge, {
