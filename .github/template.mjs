@@ -95,10 +95,14 @@ async function release() {
   }
   const integrity = 'sha512-' + sha(fs.readFileSync(path.join(tmp, packed.filename)), 'sha512', 'base64')
   npm(['publish', packed.filename, '--access=public', '--ignore-scripts', '--registry=' + registry])
-  for (let attempt = 0; attempt < 60; attempt++) {
+  for (let attempt = 0; attempt < 61; attempt++) {
     const published = (await metadata())?.versions[version]
-    if (published) return assert.equal(published.dist.integrity, integrity)
-    await new Promise(resolve => setTimeout(resolve, 6000))
+    if (published) {
+      assert.equal(published.dist.integrity, integrity)
+      return console.log('Verified', pkg, version)
+    }
+    console.log('Waiting for npm processing:', pkg, version, attempt + 1)
+    await new Promise(resolve => setTimeout(resolve, 15000))
   }
   throw Error('Registry verification timed out. Verify the npm version and integrity before retrying.')
 }
