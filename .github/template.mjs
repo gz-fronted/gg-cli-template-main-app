@@ -42,15 +42,14 @@ async function release() {
     assert.equal(process.env.GITHUB_REF, 'refs/heads/main')
     assert.equal(git('ls-remote', 'origin', 'refs/heads/main').toString().split('\t')[0], commit, 'Obsolete commit')
     const before = await metadata()
-    if (before) {
-      const latest = before['dist-tags'].latest
-      assert.match(latest, stable)
-      const current = before.versions[latest]
-      assert.equal(current.repository?.url, 'git+https://github.com/' + repository + '.git')
-      if (current.templateHash === contentHash) return console.log('Template unchanged:', latest)
-      const [major, minor, patch] = latest.split('.')
-      version = [major, minor, Number(patch) + 1].join('.')
-    }
+    if (!before) throw Error('Bootstrap the package before enabling automatic publishing')
+    const latest = before['dist-tags'].latest
+    assert.match(latest, stable)
+    const current = before.versions[latest]
+    assert.equal(current.repository?.url, 'git+https://github.com/' + repository + '.git')
+    if (current.templateHash === contentHash) return console.log('Template unchanged:', latest)
+    const [major, minor, patch] = latest.split('.')
+    version = [major, minor, Number(patch) + 1].join('.')
   }
   assert.match(version, stable)
   const tar = git('archive', '--format=tar', commit, '--', '.', ':(exclude).github')
@@ -96,12 +95,12 @@ async function release() {
   }
   const integrity = 'sha512-' + sha(fs.readFileSync(path.join(tmp, packed.filename)), 'sha512', 'base64')
   npm(['publish', packed.filename, '--access=public', '--ignore-scripts', '--registry=' + registry])
-  for (let attempt = 0; attempt < 20; attempt++) {
+  for (let attempt = 0; attempt < 60; attempt++) {
     const published = (await metadata())?.versions[version]
     if (published) return assert.equal(published.dist.integrity, integrity)
     await new Promise(resolve => setTimeout(resolve, 6000))
   }
-  throw Error('Registry verification timed out')
+  throw Error('Registry verification timed out. Verify the npm version and integrity before retrying.')
 }
 try {
   await release()
