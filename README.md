@@ -3,6 +3,12 @@
 基于 React 19 + TypeScript + Vite 8 + Ant Design 6 的现代化后台管理系统模版。
 本模版专为快速构建企业级中后台应用而设计，集成了最佳实践的工程化配置、清晰的架构分层和美观的 UI 设计。
 
+## 创建同类项目
+
+使用 `gz-cli-front@1.1.0` 或更高版本执行 `gz-cli init demo-app`，选择 `main-app`。
+内外网均从本机 npm 源获取 `gz-cli-template-main-app`。如需复现指定版本，可加
+`--template-version 1.0.0`。模板更新只影响新建项目。
+
 ## 统一端口部署
 
 主应用部署在 `/`。测试和生产环境将 `VITE_MICRO_APP_REACT_ENTRY` 的示例值 `/micro-app/` 改为实际子项目目录。配置和验收见[微前端开发指南](./docs/微前端架构设计与开发指南.md#统一端口与路径前缀)。
